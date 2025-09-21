@@ -3,30 +3,28 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Pengajuan;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
+     * Kolom yang bisa diisi (mass assignable).
      */
     protected $fillable = [
         'name',
         'email',
         'password',
+        'role', // 'user' atau 'admin'
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
+     * Kolom yang disembunyikan saat toArray() / toJson().
      */
     protected $hidden = [
         'password',
@@ -34,11 +32,11 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
+     * Relasi ke tabel Pengajuan.
+     * Satu user bisa punya banyak pengajuan.
      */
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-    ];
+    public function pengajuans()
+    {
+        return $this->hasMany(Pengajuan::class, 'user_id', 'id');
+    }
 }
